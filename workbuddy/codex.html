@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Four Prompts, One Classroom | Codex and Fox Renderfarm</title>
+  <link rel="icon" type="image/png" href="article-media/codex-app-icon.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #FFF8F4;
+      --surface: #fff;
+      --ink: #281710;
+      --muted: #694B3F;
+      --line: #E7C5B8;
+      --accent: #9B3018;
+      --mint: #FDEBE5;
+      --mint-strong: #FADACC;
+      --control-line: #A57A6D;
+      --media: #231811;
+      --text: system-ui, "Microsoft YaHei", sans-serif;
+      --display: "Noto Serif CJK SC", "Songti SC", SimSun, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: linear-gradient(180deg, #FFF3EE, var(--paper) 54rem) no-repeat; background-color: var(--paper); color: var(--ink); font-family: var(--text); }
+    a { color: var(--accent); text-underline-offset: .24em; }
+    .wrap { width: min(1120px, calc(100% - 3rem)); margin-inline: auto; }
+    .mast { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; border-bottom: 1px solid var(--line); }
+    .mast strong { color: var(--accent); font-size: .86rem; letter-spacing: .14em; }
+    nav { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; font-size: .82rem; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--ink); text-decoration: underline; }
+    h2, h3, blockquote { font-family: var(--display); }
+    .classroom-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(1.5rem, 3.6vw, 3rem);
+      margin-block: clamp(1rem, 2vw, 1.5rem);
+      padding: clamp(1.125rem, 3vw, 2.6rem);
+      border: 1px solid var(--line);
+      border-radius: clamp(16px, 2vw, 24px);
+      background: radial-gradient(ellipse at 100% 100%, #FFD6C9, transparent 68%), linear-gradient(135deg, var(--surface) 20%, var(--mint));
+    }
+    .classroom-hero .hero-label, .opening-showcase .showcase-label { margin: 0 0 .7rem; font-size: .78rem; font-weight: 650; letter-spacing: .08em; }
+    .classroom-hero .hero-label { display: inline-block; padding: .34rem .7rem; border-radius: 999px; background: var(--mint); color: var(--accent); }
+    .classroom-hero h1 { margin: 0; font-family: var(--display); font-size: clamp(1.8rem, 3.7vw, 3.25rem); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+    .classroom-hero h1 span { display: block; color: var(--accent); text-wrap: balance; }
+    .classroom-hero .lead { max-width: 31em; margin: 1rem 0 0; color: var(--muted); font-size: clamp(.94rem, 1.5vw, 1.06rem); line-height: 1.75; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.3rem; }
+    .hero-actions a { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: .6rem 1rem; border: 1px solid var(--control-line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: .9rem; font-weight: 650; text-decoration: none; }
+    .hero-actions a:hover { border-color: var(--accent); }
+    .hero-actions .hero-primary { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+    .hero-actions .hero-primary:hover { border-color: var(--accent); background: var(--accent); }
+    .hero-actions .hero-primary span { color: #FD9A7D; }
+    .hero-workspace { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 12px 30px #5C291C18; }
+    .hero-workspace figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; padding: .65rem .9rem; border-bottom: 1px solid var(--line); color: var(--muted); }
+    .hero-workspace figcaption strong { color: var(--ink); }
+    .hero-workspace :focus-visible { outline-offset: -4px; }
+    .hero-workspace img { aspect-ratio: 16 / 9; object-fit: cover; object-position: center 70%; }
+    @media (max-width: 760px) {
+      .classroom-hero { grid-template-columns: 1fr; }
+      .hero-workspace img { aspect-ratio: 16 / 9; object-fit: contain; }
+    }
+    figure { margin: 0; min-width: 0; }
+    img, video { display: block; width: 100%; height: auto; background: var(--mint); }
+    video { color-scheme: dark; background: var(--media); aspect-ratio: 16/9; }
+    figcaption { padding-top: .65rem; font-size: .82rem; line-height: 1.6; color: var(--muted); }
+    .prose { width: min(680px, 100%); margin-inline: auto; }
+    section { padding-top: clamp(2.5rem, 5vw, 5rem); scroll-margin-top: 1rem; }
+    .prose p, .variant p { margin: 0 0 .8em; font-size: 1.06rem; line-height: 1.75; }
+    .prose p:last-child, .variant p:last-child { margin-bottom: 0; }
+    h2 { font-size: clamp(2rem, 4.8vw, 3.5rem); line-height: 1.17; margin: 0 0 .7em; letter-spacing: -.035em; }
+    h3 { font-size: 1.8rem; line-height: 1.35; margin: .85rem 0 1.1rem; }
+    .variant img { margin-bottom: 1rem; }
+    .original { margin-top: 1.7rem; }
+    .variants { display: grid; grid-template-columns: 1fr; gap: clamp(1.35rem, 3vw, 2.5rem); }
+    .variant { border-top: 1px solid var(--line); padding-top: .8rem; }
+    .variant img, .comparison img { aspect-ratio: 16/9; object-fit: cover; }
+    .variant p { color: var(--muted); max-width: 680px; }
+    .comparison { margin-top: 1.9rem; gap: 1rem; }
+    blockquote { margin: 1.75rem 0 0; padding: .2rem 0 .2rem 1rem; border-left: 2px solid var(--accent); font-size: clamp(1.3rem, 3vw, 1.85rem); line-height: 1.65; }
+    footer { margin-top: clamp(1.75rem, 3vw, 2.5rem); padding: 1.1rem 0 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .83rem; line-height: 1.8; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+    @media (max-width: 620px) {
+      .wrap { width: calc(100% - 2rem); }
+      .mast { align-items: flex-start; flex-direction: column; }
+      .variants, .comparison { grid-template-columns: 1fr; }
+    }
+
+    .wire-split { --split: 50%; --slant: min(8%, var(--split), calc(100% - var(--split))); --top: calc(var(--split) + var(--slant)); --bottom: calc(var(--split) - var(--slant)); position: relative; isolation: isolate; aspect-ratio: 16 / 9; margin-bottom: 1.4rem; overflow: hidden; }
+    .wire-split img { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+    .wire-clay { clip-path: polygon(var(--top) 0, 100% 0, 100% 100%, var(--bottom) 100%); }
+    .wire-divider { position: absolute; inset: 0; background: var(--surface); clip-path: polygon(var(--top) 0, calc(var(--top) + 2px) 0, calc(var(--bottom) + 2px) 100%, var(--bottom) 100%); }
+    .wire-label { position: absolute; left: .75rem; bottom: .75rem; padding: .3rem .55rem; color: var(--surface); background: #251710ED; font-size: .78rem; }
+    .wire-label-clay { left: auto; right: .75rem; bottom: auto; top: .75rem; }
+
+    .wire-slider { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+    .wire-handle { position: absolute; top: 50%; left: clamp(24px, var(--split), calc(100% - 24px)); transform: translate(-50%, -50%); display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--surface); border-radius: 50%; color: var(--surface); background: var(--media); font: 700 24px system-ui; }
+    .wire-handle svg { display: block; width: 24px; height: 24px; }
+    .wire-slider:focus-visible + .wire-handle { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .wire-split[data-view="clay"] .wire-label:not(.wire-label-clay),
+    .wire-split[data-view="render"] .wire-label-clay,
+    .wire-split[data-view] .wire-divider { visibility: hidden; }
+
+    .process-record { margin: 2rem 0; padding: clamp(1.1rem, 4vw, 2rem); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .process-record figcaption { padding: 0 0 1.15rem; color: var(--accent); }
+    .dialogue-record { max-width: 760px; margin: 1.8rem auto 2rem; padding: 0; border: 0; border-radius: 0; background: transparent; }
+    .dialogue-record .dialogue-caption { margin: 0 0 1.2rem; color: var(--muted); font: .72rem/1.5 var(--text); }
+    .dialogue-record .chat-line { width: fit-content; max-width: 82%; margin: 0 0 1.5rem auto; padding: .85rem 1.15rem; border: 1px solid var(--line); border-radius: 20px 20px 5px 20px; background: var(--mint); }
+    .dialogue-record .chat-line > strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .dialogue-record .chat-line p { margin: 0; color: var(--ink); font-size: .98rem; line-height: 1.8; }
+    .dialogue-record .chat-line.agent { position: relative; width: auto; max-width: 94%; margin: 0; padding: 0 0 0 2.65rem; border: 0; border-radius: 0; background: transparent; }
+    .dialogue-record .chat-line.agent .agent-avatar { position: absolute; top: -9px; left: -9px; width: 47px; height: 47px; margin: 0; aspect-ratio: 1; object-fit: contain; background: transparent; }
+    .dialogue-record .chat-line.agent > strong { position: static; display: block; width: auto; height: auto; overflow: visible; clip-path: none; margin: .1rem 0 .4rem; color: var(--ink); font-size: .84rem; font-weight: 600; }
+    .dialogue-record .chat-line.agent p { color: var(--muted); }
+    @media (max-width: 620px) {
+      .dialogue-record { margin-block: 1.4rem 1.8rem; }
+      .dialogue-record .chat-line { max-width: 90%; padding: .75rem .95rem; }
+      .dialogue-record .chat-line.agent { max-width: 100%; padding-left: 2.4rem; }
+    }
+    .client-result { margin: 2rem 0; }
+    .client-result img { border: 1px solid var(--line); border-radius: 8px; }
+    .iteration-image { margin: 2rem 0; }
+    .conversation-replay { aspect-ratio: auto; object-fit: contain; }
+    .eyebrow { color: var(--accent); font-size: .85rem !important; }
+    .future-replay { margin: 2rem 0 2.5rem; }
+    .future-replay video { border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+    .motion-preview { margin: 1rem 0; }
+    .motion-preview:last-child { margin-bottom: 0; }
+    .trial-dialogue { max-width: 760px; margin-inline: auto; scroll-margin-top: 1rem; }
+    .trial-dialogue { margin-block: .65rem 1rem; }
+    .trial-dialogue > summary { width: fit-content; padding-block: .4rem; color: var(--accent); font-size: .9rem; font-weight: 650; cursor: pointer; }
+    .trial-dialogue > summary:hover { color: var(--ink); }
+    .flood-excerpt { padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+    .trial-dialogue .motion-preview { margin-top: .5rem; }
+    .motion-preview video { border: 1px solid var(--line); border-radius: 8px; }
+    .trial-dialogue .trial-replay-avatar { display: inline-block; width: 22px; height: 22px; aspect-ratio: 1; object-fit: contain; margin: 0 .4rem 0 0; vertical-align: middle; background: transparent; }
+
+    .opening-showcase { padding: clamp(.85rem, 2.2vw, 1.45rem); border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, var(--mint), #FFF6F2); scroll-margin-top: 1rem; }
+    .opening-showcase .showcase-label { color: var(--accent); }
+    #finished-renders-label { margin: 0 0 1rem; color: var(--ink); font-size: clamp(1.55rem, 3.1vw, 2.5rem); line-height: 1.25; text-wrap: balance; }
+    .opening-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .opening-card { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+    .opening-card video { object-fit: contain; }
+    .opening-card figcaption { padding: 1rem 1.1rem 1.2rem; }
+    .showcase-intro { max-width: 48em; margin: 0 0 1.25rem; color: var(--ink); font-size: 1rem; line-height: 1.75; }
+    .opening-card strong { display: block; color: var(--ink); font-family: var(--display); font-size: clamp(1rem, 1.6vw, 1.35rem); font-weight: 500; }
+    .opening-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; margin-top: 1rem; }
+    #opening-status { margin: 0 auto 0 0; font-size: .85rem; color: var(--muted); }
+    .opening-toolbar button { min-height: 44px; padding: .6rem 1rem; border: 1px solid var(--control-line); border-radius: 24px; background: var(--surface); color: var(--ink); font: inherit; font-size: .82rem; cursor: pointer; }
+    .opening-toolbar button:hover { background: var(--mint-strong); border-color: var(--accent); }
+    @media (max-width: 680px) {
+      .opening-grid { gap: 8px; }
+      .opening-card figcaption { padding: .55rem .6rem; }
+
+    }
+
+    section[aria-labelledby="working"] > .iteration-image:last-child { margin-bottom: 0; }
+    #farm { padding-top: clamp(2rem, 4vw, 3.5rem); }
+    #farm-heading { margin-bottom: .45em; }
+    #future > .iteration-image:last-child { margin-bottom: 0; }
+    #render-project { padding-top: clamp(1.125rem, 2vw, 1.5rem); }
+    .codex-invitation { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1.25rem; margin: 0 0 clamp(1.125rem, 2vw, 1.5rem); padding-left: .9rem; border-left: 3px solid var(--accent); }
+    .codex-invitation p { margin: 0; font: clamp(1.15rem, 2vw, 1.6rem)/1.45 var(--display); text-wrap: pretty; }
+    .codex-invitation a { color: var(--accent); font-size: .9rem; font-weight: 650; white-space: nowrap; }
+    .codex-invitation a:hover { color: var(--ink); }
+    .farm-promo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: clamp(1.25rem, 4vw, 3rem); padding: clamp(1.2rem, 3.4vw, 2.4rem); border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(115deg, var(--surface), var(--mint-strong)); }
+    .farm-promo .eyebrow { margin: 0 0 .5rem; font-weight: 650; }
+    .farm-promo h2 { margin: 0 0 .8rem; font-size: clamp(1.7rem, 3.6vw, 2.6rem); text-wrap: balance; }
+    .farm-promo-copy > p:not(.eyebrow) { max-width: 30em; margin: 0 0 1.1rem; color: var(--muted); line-height: 1.75; }
+    .farm-flow { list-style: none; margin: 0; padding: .25rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .farm-flow li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .8rem; padding: .7rem .15rem; font-size: .86rem; line-height: 1.5; }
+    .farm-flow li + li { border-top: 1px solid var(--line); }
+    .farm-flow span { padding: .2rem .5rem; border-radius: 999px; background: var(--mint); color: var(--accent); font-size: .7rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .farm-cta { display: inline-flex; align-items: center; gap: .8rem; min-height: 44px; padding: .65rem 1rem; border-radius: 999px; background: var(--ink); color: var(--surface); text-decoration: none; font-size: .9rem; font-weight: 650; }
+    .farm-cta:hover { background: var(--accent); }
+    @media (max-width: 680px) { .farm-promo { grid-template-columns: 1fr; } }
+
+    .farm-replay { scroll-margin-top: 1rem; margin-top: 1.25rem; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+    .replay-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: 1rem 1.3rem; border-bottom: 1px solid var(--line); background: var(--mint); font-size: .76rem; color: var(--accent); }
+    .replay-heading span:last-child { color: var(--muted); }
+    .replay-layout { display: grid; grid-template-columns: 1.2fr 1fr; }
+    .replay-conversation { position: relative; height: 540px; overflow-y: auto; padding: 1.6rem; scrollbar-color: var(--control-line) transparent; }
+    .replay-conversation:focus-visible { outline-offset: -3px; }
+    .replay-message { margin: 0 0 1.6rem; max-width: 95%; }
+    .replay-message > span { display: block; font-size: .78rem; font-weight: 600; color: var(--accent); margin-bottom: .5rem; }
+    .replay-message p { font-size: .95rem; line-height: 1.8; margin: 0; }
+    .replay-message.user { margin-left: auto; max-width: 84%; padding: .8rem 1rem; background: var(--mint); border-radius: 16px 16px 4px 16px; }
+    .replay-message small { font-size: .72rem; color: var(--muted); }
+    .replay-message[hidden] { display: none; }
+    .replay-terminal { padding: 1.6rem; border-left: 1px solid var(--line); background: var(--paper); min-width: 0; }
+    .replay-terminal-title { color: var(--accent); font-size: .8rem; }
+    .replay-terminal-title span { display: block; margin-top: .6rem; color: var(--muted); font-size: .72rem; }
+    .replay-terminal pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .82rem/1.9 Consolas, monospace; color: var(--ink); min-height: 230px; margin: 1.5rem 0; }
+    .replay-terminal p, .replay-terminal a { font-size: .78rem; line-height: 1.8; }
+    .replay-terminal p { color: var(--muted); }
+    .replay-controls { display: flex; flex-wrap: wrap; gap: .5rem; padding: 1rem; border-top: 1px solid var(--line); }
+    .replay-controls button { border: 1px solid var(--control-line); border-radius: 6px; color: var(--ink); background: var(--surface); min-height: 40px; padding: .5rem .7rem; cursor: pointer; }
+    .replay-controls button:hover, .replay-controls button[aria-current="step"] { color: var(--accent); background: var(--mint); border-color: var(--accent); }
+    .replay-steps { display: flex; flex-wrap: wrap; gap: .4rem; flex: 1; }
+    .farm-replay .replay-disclosure { padding: 0 1.3rem 1.1rem; margin: 0; font-size: .73rem; line-height: 1.8; color: var(--muted); }
+    @media(max-width: 700px) { .replay-layout { grid-template-columns: 1fr; } .replay-conversation { position: relative; height: 320px; padding: 1rem; } .replay-terminal { border-left: 0; border-top: 1px solid var(--line); padding: 1rem; } .replay-terminal pre { min-height: 0; } .replay-steps { flex-basis: 100%; } }
+
+    .replay-brand { display: flex; align-items: center; gap: .55rem; color: var(--ink); font-weight: 600; }
+    .replay-brand img { width: 28px; height: 28px; background: transparent; }
+    .replay-heading .replay-brand-agent { font-size: .72rem; font-weight: 400; color: var(--muted); }
+    .replay-message > .replay-agent-name { display: flex; align-items: center; gap: .5rem; }
+    .replay-agent-name img { width: 24px; height: 24px; flex: none; background: transparent; }
+    .replay-agent-name small { font-weight: 400; }
+    .replay-message.is-entering { animation: replay-appear .32s ease-out; }
+    .replay-message.user.is-entering { animation-name: replay-user-appear; }
+    @keyframes replay-appear { from { opacity: 0; transform: translate(-8px, 8px); } to { opacity: 1; transform: none; } }
+    @keyframes replay-user-appear { from { opacity: 0; transform: translate(8px, 8px); } to { opacity: 1; transform: none; } }
+    .replay-steps > button { padding: .5rem .6rem; font-size: .75rem; }
+    .replay-output { max-width: 880px; margin: 1rem auto 0; scroll-margin-top: 1rem; }
+    .render-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: 1.4rem 0 1rem; }
+    .render-tabs button { padding: .8rem .6rem; border: 1px solid var(--control-line); border-radius: 8px; background: var(--surface); color: var(--muted); text-align: left; cursor: pointer; font: inherit; }
+    .render-tabs button[aria-selected="true"] { border-color: var(--accent); background: var(--mint-strong); color: var(--ink); }
+    .render-tabs span, .render-tabs strong, .render-tabs small { display: block; }
+    .render-tabs strong { margin: .25rem 0; font-size: clamp(1.15rem, 3vw, 1.8rem); color: var(--accent); }
+    .render-tabs small { font-size: .73rem; }
+    .sample-frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-block: 1rem; }
+    @media (max-width: 600px) { .sample-frames { grid-template-columns: 1fr; } }
+    .render-proof { margin-top: .65rem; }
+    .replay-output .image-zoom { border-radius: 8px; }
+    .replay-output img { border: 1px solid var(--line); border-radius: inherit; }
+    .replay-output video { border-radius: 8px; }
+    .replay-terminal.is-active, .replay-conversation.is-active { box-shadow: inset 3px 0 var(--accent); }
+    @media(prefers-reduced-motion: reduce) { .replay-message.is-entering { animation: none; } }
+
+    .image-zoom { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+    img[data-zoomable] { cursor: zoom-in; }
+    html.image-preview-open { overflow: hidden; }
+    .image-lightbox { width: min(1344px, 94vw); max-width: none; max-height: 94vh; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface); box-shadow: 0 24px 100px #180B0780; }
+    .image-lightbox::backdrop { background: #1D110D8C; backdrop-filter: blur(3px); }
+    .image-lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .7rem; }
+    .image-lightbox-bar span { font-size: .78rem; color: var(--muted); }
+    .image-lightbox-close { width: 40px; height: 40px; flex-shrink: 0; border: 1px solid var(--control-line); border-radius: 50%; background: var(--mint); color: var(--ink); font-size: 1.6rem; cursor: pointer; }
+    .image-lightbox img { width: auto; height: auto; max-width: 100%; max-height: 78vh; object-fit: contain; margin: 0 auto; background: transparent; border-radius: 4px; }
+    .linked-preview .image-lightbox-close { width: auto; min-height: 44px; padding-inline: 1rem; border-radius: 1.5rem; font: inherit; }
+    .linked-preview video { max-height: 75vh; max-height: 75dvh; object-fit: contain; aspect-ratio: auto; }
+    .linked-preview [hidden] { display: none; }
+    .image-lightbox-caption { margin: .8rem 0 0; color: var(--muted); font-size: .8rem; line-height: 1.6; }
+    @media(max-width: 620px) { .image-lightbox { width: 94vw; padding: .75rem; } }
+
+
+
+    .shot-checklist { margin: 1rem 0 0; padding-left: 1.2rem; color: var(--muted); font-size: .95rem; line-height: 1.9; }
+    .shot-checklist li { margin-bottom: .4rem; }
+    body:not(.media-ready) { overflow: hidden; }
+    body:not(.media-ready) > .wrap { display: none; }
+    .page-loader { min-height: 100svh; display: grid; place-items: center; padding: 2rem; }
+    .loader-inner { width: min(420px, 100%); }
+    .loader-brand { color: var(--accent); letter-spacing: .16em; font-size: .76rem; }
+    .loader-inner h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 1.4rem 0; }
+    .loader-inner p { color: var(--muted); line-height: 1.8; font-size: .9rem; }
+    .loader-progress { width: 100%; height: 3px; margin: 1rem 0; accent-color: var(--accent); }
+    #loader-retry { padding: .7rem 1.2rem; border: 1px solid var(--line); border-radius: 24px; color: var(--ink); background: transparent; cursor: pointer; }
+    .media-ready .page-loader { display: none; }
+
+    :root {
+      color-scheme: dark;
+      --paper: #100D0C;
+      --surface: #1B1512;
+      --ink: #FFF8F4;
+      --muted: #CDBDB3;
+      --line: #49362E;
+      --accent: #F98162;
+      --mint: #2D1D17;
+      --mint-strong: #48271C;
+      --control-line: #765347;
+      --media: #130E0C;
+      --display: var(--text);
+    }
+    body {
+      background: radial-gradient(ellipse 85% 720px at 50% 0, #4F2619, #2A1A15 56%, transparent 100%) var(--paper) no-repeat;
+    }
+    .mast { padding-block: 1rem; }
+    .mast nav { gap: .45rem 1rem; }
+    .mast strong { color: var(--ink); letter-spacing: .04em; }
+    .classroom-hero {
+      background: transparent; border: 0; border-radius: 0;
+      margin: 0; padding: clamp(2rem, 5vw, 4.25rem) 0;
+      grid-template-columns: minmax(0, 1fr); justify-items: center;
+      gap: 0;
+    }
+    .classroom-hero h1 { text-align: center; }
+    .classroom-hero .lead, .hero-lockup, .hero-workspace { width: min(100%, 640px); max-width: none; }
+    .classroom-hero .lead { margin: 1rem 0 22px; }
+    .hero-lockup { display: flex; align-items: center; justify-content: center; gap: clamp(.65rem, 3vw, 1.6rem); margin: .4rem 0 1.45rem; }
+    .hero-lockup img { background: transparent; }
+    .hero-codex { display: inline-flex; align-items: center; gap: .55rem; font-size: clamp(1.25rem, 4vw, 2.2rem); font-weight: 650; white-space: nowrap; }
+    .hero-codex img { width: clamp(2.15rem, 7vw, 3.4rem); height: auto; }
+    .hero-lockup-separator { color: var(--muted); font-size: clamp(1.05rem, 3vw, 1.6rem); }
+    .hero-fox { width: clamp(6.8rem, 31vw, 13rem); height: auto; }
+    .scene-dialogue { display: grid; gap: .6rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+    .scene-dialogue p { margin: 0; }
+    .scene-dialogue .dialogue-note { color: var(--muted); font-size: .8rem; }
+    .classroom-hero .hero-actions { justify-content: center; }
+    .classroom-hero h1 { font-size: clamp(2rem, 3.65vw, 3.4rem); line-height: 1.17; }
+    .classroom-hero h1 span { color: var(--ink); }
+    .classroom-hero .lead strong { color: #fff; }
+    .hero-workspace { box-shadow: 0 16px 44px #0005; }
+    .hero-actions a, .farm-cta, .opening-toolbar button { border-radius: .65rem; }
+    .hero-actions .hero-primary, .farm-cta { background: #F3512B; border-color: #F3512B; color: #190B06; }
+    .hero-actions .hero-primary span { color: inherit; }
+    .hero-actions .hero-primary:hover, .farm-cta:hover { background: #FFAA92; color: #1C0D08; }
+    .opening-showcase { background: var(--surface); }
+    .opening-card { background: var(--paper); }
+    .opening-card strong { font-weight: 600; }
+    .opening-card figcaption { padding: .8rem; }
+    .opening-toolbar { justify-content: flex-end; }
+    h2 { font-size: clamp(1.65rem, 3.3vw, 2.6rem); line-height: 1.24; }
+    .variant { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(.85rem, 2.5vw, 2rem); }
+    .wire-divider { background: #fff; }
+    .wire-label, .wire-handle { color: #fff; background: #211410ED; }
+    .wire-handle { border-color: #fff; }
+    .replay-terminal { background: #171210; }
+    .replay-terminal pre { color: #F8D0C2; }
+    .replay-controls button[aria-current="step"], .render-tabs button[aria-selected="true"] {
+      border-color: #F3512B; background: #352017; color: #fff;
+    }
+    .farm-promo { background: radial-gradient(ellipse at 82% 0, #4F2619, #231612 55%, #1E1511); }
+    @media (min-width: 840px) {
+      .opening-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .opening-showcase { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); gap: 1.25rem 2rem; }
+      #finished-renders-label, .showcase-intro, .opening-toolbar { margin: 0; }
+      .opening-grid, .opening-toolbar { grid-column: 1 / -1; }
+      section[aria-labelledby="working"], #future { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+      section[aria-labelledby="working"] > .prose, #future > .prose, #future > .future-replay { grid-column: 1 / -1; }
+      section[aria-labelledby="working"] .iteration-image, #future .iteration-image { margin: 0; }
+    }
+    @media (max-width: 620px) {
+      .mast { align-items: flex-start; flex-direction: column; gap: .55rem; }
+      .classroom-hero { padding-block: 1.7rem; }
+      .classroom-hero h1 { font-size: clamp(1.8rem, 6.8vw, 2.3rem); }
+      .opening-card strong { font-size: .93rem; }
+      .opening-card figcaption { padding: .6rem; }
+      .opening-showcase { border-radius: .85rem; }
+      .variant h3 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-loader" role="status" aria-live="polite">
+    <div class="loader-inner">
+      <div class="loader-brand">CODEX × BLENDER × FOX RENDERFARM</div>
+      <h2>One classroom.<br>Four possibilities.</h2>
+      <p id="loader-message">Loading footage and images. The article will open when they are ready.</p>
+      <progress class="loader-progress" id="loader-progress" value="0" max="100" aria-label="Media download progress"></progress>
+      <p id="loader-detail">0%</p>
+      <button type="button" id="loader-retry" hidden>Try again</button>
+      <noscript><p>Enable JavaScript to load the videos and interactive comparisons.</p></noscript>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="mast">
+      <strong>Codex × Fox Renderfarm</strong>
+      <nav aria-label="Article navigation">
+        <a href="#variants">Scene studies</a>
+        <a href="#farm">Original cloud renders</a>
+        <a href="#farm-replay">CLI replay</a>
+        <a href="#credits">Credits</a>
+      </nav>
+    </div>
+    <main>
+      <article>
+        <header class="classroom-hero">
+          <h1>Four prompts.<span>One classroom, four transformations.</span></h1>
+          <p class="lead">I gave Codex four prompts for Blender’s Classroom demo: bring in the sunset, make the furniture float, let the room decay, and flood it. The replays show how each scene took shape. The original cloud run rendered three 96-frame animations, 288 frames in total, while local work continued.</p>
+          <!-- Codex app icon from the macOS product asset mirror. Fox wordmark from the official media kit. -->
+          <div class="hero-lockup" role="group" aria-label="Featured tools">
+            <span class="hero-codex"><img data-src="article-media/codex-app-icon.png" width="1024" height="1024" alt="">Codex</span>
+            <span class="hero-lockup-separator" aria-hidden="true">×</span>
+            <img class="hero-fox" data-src="article-media/fox-renderfarm-logo.png" width="4667" height="1005" alt="Fox Renderfarm">
+          </div>
+          <figure class="hero-workspace">
+            <figcaption><strong>Codex process replay</strong><span>Sunset · Reconstructed dialogue</span></figcaption>
+            <img data-src="article-media/dusk-codex-poster.jpg" width="1600" height="900" alt="Sunset replay poster showing a reconstructed Codex dialogue beside the final Blender still">
+          </figure>
+          <div class="hero-actions">
+              <a class="hero-primary" data-media-preview="video" href="article-media/dusk-codex-replay.mp4"><span aria-hidden="true">▶</span> Watch the sunset replay</a>
+              <a href="#farm">View original renders <span aria-hidden="true">↓</span></a>
+          </div>
+        </header>
+        <div class="opening-showcase" id="finished-renders" role="group" aria-labelledby="finished-renders-label">
+          <h2 id="finished-renders-label">From local previews to cloud renders</h2>
+          <p class="showcase-intro">A local still was enough to judge the sunset lighting. The original Renderbus run submitted zero gravity, decay and flooding as separate frame sequences. After submitting the flood shot, I switched back to local post-production. Five minutes later, zero gravity and decay had finished, and the flood was at frame 59 of 96. Here are the three original cloud renders.</p>
+          <div class="opening-grid">
+            <figure class="opening-card">
+              <img width="1280" height="720" data-src="article-media/13847e1f881f9bb5.jpeg" alt="Low sunlight through the blinds falls across empty desks">
+              <figcaption><strong>“Make it sunset.”</strong></figcaption>
+            </figure>
+            <figure class="opening-card">
+              <video loop muted playsinline preload="auto" width="1920" height="1080" aria-label="Zero-gravity animation, muted and looping" data-poster="article-media/zerog-farm-poster.jpg" data-src="article-media/zerog-farm-24fps.mp4"></video>
+              <figcaption><strong>“Make the desks and chairs float.”</strong></figcaption>
+            </figure>
+            <figure class="opening-card">
+              <video loop muted playsinline preload="auto" width="1920" height="1080" aria-label="Abandoned-classroom animation, muted and looping" data-poster="article-media/aging-farm-poster.jpg" data-src="article-media/aging-farm-24fps.mp4"></video>
+              <figcaption><strong>“Make it look abandoned.”</strong></figcaption>
+            </figure>
+            <figure class="opening-card">
+              <video loop muted playsinline preload="auto" width="1920" height="1080" aria-label="Flood animation, muted and looping" data-poster="article-media/8b8d97246329a84c.jpeg" data-src="article-media/f841c31eb2fa537c.mp4"></video>
+              <figcaption><strong>“Flood the classroom.”</strong></figcaption>
+            </figure>
+          </div>
+          <div class="opening-toolbar">
+            <p id="opening-status" aria-live="polite"></p>
+            <button type="button" id="opening-toggle">Play</button>
+            <button type="button" id="opening-replay">↻ Restart</button>
+          </div>
+        </div>
+
+        <section aria-labelledby="start">
+          <div class="prose">
+            <h2 id="start">The original classroom</h2>
+            <p>The starting point is Blender’s official Classroom demo. I kept the room geometry and camera angle fixed, and began by changing the light.</p>
+          </div>
+          <figure class="original">
+            <img data-src="article-media/2b613f18b87412bd.jpeg" alt="The original classroom, with rows of desks in front of the blackboard">
+            <figcaption>The starting scene</figcaption>
+          </figure>
+        </section>
+
+        <section id="variants" aria-labelledby="variants-heading">
+          <h2 id="variants-heading">Sunset and zero gravity</h2>
+          <div class="variants">
+            <figure class="variant">
+              <h3>“Make it sunset.”</h3>
+              <p>To see how late sunlight would fall across the room, Codex helped lower the sun angle and set the color temperature to 2,400 K. I checked the result from the original camera.</p>
+
+              <div class="wire-split">
+                <img data-src="article-media/13847e1f881f9bb5.jpeg" alt="Warm evening light enters through the classroom blinds">
+                <img class="wire-clay" data-src="article-media/8b22de34d2888c16.png" alt="Clay and wireframe view from the same Blender camera">
+                <span class="wire-divider" aria-hidden="true"></span>
+                <span class="wire-label">Render</span>
+                <span class="wire-label wire-label-clay">Wireframe</span>
+                <input class="wire-slider" type="range" min="0" max="100" value="50" aria-label="Compare the render and wireframe. Move left for the wireframe and right for the render.">
+                <span class="wire-handle" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </div>
+              <p>In the original sunset test, the render reported completion but wrote no image. Completing the output path and rerunning produced the preview.</p>
+              <details id="codex-dusk" class="trial-dialogue" open>
+                <summary>Watch the sunset dialogue</summary>
+                <figure class="motion-preview">
+                  <video class="conversation-replay" controls loop muted playsinline preload="metadata" width="1600" height="900" data-poster="article-media/dusk-codex-poster.jpg" data-src="article-media/dusk-codex-replay.mp4" aria-label="15-second sunset replay with reconstructed Codex dialogue and Blender scene stills"></video>
+                  <figcaption><img class="trial-replay-avatar" data-src="article-media/codex-app-icon.png" width="22" height="22" alt="">15-second replay reconstructed from Codex notes and Blender stills. <a href="article-media/dusk-codex-replay.gif" download>Download GIF</a></figcaption>
+                </figure>
+              </details>
+            </figure>
+            <figure class="variant">
+              <h3>“Make the desks and chairs float.”</h3>
+              <p>When every desk and chair lifted at once, the floor stopped giving the shot a sense of scale. I kept the front row grounded and staggered the lift across the rows behind it.</p>
+
+
+              <figure id="zerog-walkthrough" class="motion-preview">
+                <video class="film-and-blender" controls loop muted playsinline preload="metadata" width="1920" height="1080" data-poster="article-media/zerog-farm-poster.jpg" data-src="article-media/zerog-film-and-blender.mp4?v=18s" aria-label="Looping zero-gravity render and Blender project footage"></video>
+                <figcaption>Zero-gravity render and staggered lift setup in Blender</figcaption>
+              </figure>
+              <details id="zerog-chat" class="trial-dialogue" open>
+                <summary>Watch the zero-gravity process</summary>
+                <figure class="motion-preview">
+                  <video class="conversation-replay" controls loop muted playsinline preload="metadata" width="1600" height="900" data-poster="article-media/zerog-process-poster.jpg" data-src="article-media/zerog-process-replay.mp4" aria-label="Zero-gravity process replay with reconstructed Codex dialogue and Blender animation footage"></video>
+                  <figcaption><img class="trial-replay-avatar" data-src="article-media/codex-app-icon.png" width="22" height="22" alt="">15-second preview with reconstructed Codex dialogue and Blender project footage.</figcaption>
+                </figure>
+              </details>
+              <div class="wire-split">
+                <img data-src="article-media/2164b0ecfe25d0d1.jpeg" alt="Desks, chairs and papers float inside the zero-gravity classroom">
+                <img class="wire-clay" data-src="article-media/cd76a6fa17e4a336.png" alt="Clay and wireframe view from the same Blender camera">
+                <span class="wire-divider" aria-hidden="true"></span>
+                <span class="wire-label">Render</span>
+                <span class="wire-label wire-label-clay">Wireframe</span>
+                <input class="wire-slider" type="range" min="0" max="100" value="50" aria-label="Compare the render and wireframe. Move left for the wireframe and right for the render.">
+                <span class="wire-handle" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </div>
+            </figure>
+          </div>
+        </section>
+
+        <section id="farm" aria-labelledby="farm-heading">
+          <div class="prose">
+            <h2 id="farm-heading">Rendering 96-frame sequences in the cloud</h2>
+            <p>Each four-second animation contains 96 frames at 24 fps. In the original Renderbus run, WorkBuddy analyzed the finished Blender projects, uploaded their scene files and assets, and submitted the three render jobs. The clips and frame samples below come from those jobs. The screenshots show the corresponding Fox Renderfarm jobs on December 11, 2026.</p>
+            <p>Zero gravity and decay finished first. After downloading both sequences, I checked frames 1, 48 and 96. Select a scene to see those frames alongside its Fox Renderfarm task screenshot.</p>
+          </div>
+<div class="replay-output" id="render-check" role="group" aria-labelledby="farm-heading">
+  <div class="render-tabs" role="tablist" aria-label="Scene renders and Fox Renderfarm jobs">
+    <button type="button" role="tab" id="render-tab-zerog" aria-controls="render-panel-zerog" aria-selected="true"><span>Zero gravity</span><strong>96 / 96</strong><small>Frames complete · 0 failed</small></button>
+    <button type="button" role="tab" id="render-tab-aging" aria-controls="render-panel-aging" aria-selected="false" tabindex="-1"><span>Abandoned</span><strong>96 / 96</strong><small>Frames complete · 0 failed</small></button>
+    <button type="button" role="tab" id="render-tab-flood" aria-controls="render-panel-flood" aria-selected="false" tabindex="-1"><span>Flood</span><strong>96 / 96</strong><small>Frames complete · 0 failed</small></button>
+  </div>
+  <div role="tabpanel" id="render-panel-zerog" aria-labelledby="render-tab-zerog">
+    <figure>
+      <video controls loop muted playsinline preload="none" width="1920" height="1080" data-poster="article-media/workbuddy-zerog-240839983.jpg" data-src="article-media/workbuddy-zerog-240839983.mp4?v=4s" aria-label="Archived Renderbus zero-gravity animation, task 240839983, four seconds"></video>
+      <figcaption>Zero gravity · Renderbus output · 96 frames at 24 fps.</figcaption>
+    </figure>
+    <div class="sample-frames" role="group" aria-label="Zero-gravity frame samples from Renderbus">
+      <figure><img data-src="article-media/workbuddy-zerog-240839983-frame-0001.jpg" width="960" height="540" alt="Zero-gravity frame 1, Renderbus task 240839983"><figcaption>Frame 1</figcaption></figure>
+      <figure><img data-src="article-media/workbuddy-zerog-240839983-frame-0048.jpg" width="960" height="540" alt="Zero-gravity frame 48, Renderbus task 240839983"><figcaption>Frame 48</figcaption></figure>
+      <figure><img data-src="article-media/workbuddy-zerog-240839983-frame-0096.jpg" width="960" height="540" alt="Zero-gravity frame 96, Renderbus task 240839983"><figcaption>Frame 96</figcaption></figure>
+    </div>
+    <figure class="render-proof">
+      <button type="button" class="image-zoom" aria-label="Enlarge the zero-gravity Fox Renderfarm task screenshot"><img data-src="article-media/fox-zerog-3G241758885.png" width="1920" height="919" alt="Fox Renderfarm zero-gravity task 3G241758885, 90 of 96 frames complete, 6 rendering, zero failed"></button>
+      <figcaption>Zero gravity · Task 3G241758885 · 90 of 96 frames complete, 6 rendering at capture. Select to enlarge.</figcaption>
+    </figure>
+  </div>
+  <div role="tabpanel" id="render-panel-aging" aria-labelledby="render-tab-aging" hidden>
+    <figure>
+      <video controls loop muted playsinline preload="none" width="1920" height="1080" data-poster="article-media/workbuddy-aging-240840393.jpg" data-src="article-media/workbuddy-aging-240840393.mp4?v=4s" aria-label="Archived Renderbus abandoned-classroom animation, task 240840393, four seconds"></video>
+      <figcaption>Abandoned classroom · Renderbus output · 96 frames at 24 fps.</figcaption>
+    </figure>
+    <div class="sample-frames" role="group" aria-label="Abandoned-classroom frame samples from Renderbus">
+      <figure><img data-src="article-media/workbuddy-aging-240840393-frame-0001.jpg" width="960" height="540" alt="Abandoned-classroom frame 1, Renderbus task 240840393"><figcaption>Frame 1</figcaption></figure>
+      <figure><img data-src="article-media/workbuddy-aging-240840393-frame-0048.jpg" width="960" height="540" alt="Abandoned-classroom frame 48, Renderbus task 240840393"><figcaption>Frame 48</figcaption></figure>
+      <figure><img data-src="article-media/workbuddy-aging-240840393-frame-0096.jpg" width="960" height="540" alt="Abandoned-classroom frame 96, Renderbus task 240840393"><figcaption>Frame 96</figcaption></figure>
+    </div>
+    <figure class="render-proof">
+      <button type="button" class="image-zoom" aria-label="Enlarge the abandoned-classroom Fox Renderfarm task screenshot"><img data-src="article-media/fox-aging-3G241758905.png" width="1920" height="919" alt="Fox Renderfarm abandoned-classroom task 3G241758905, 96 of 96 frames complete, zero failed"></button>
+      <figcaption>Abandoned classroom · Task 3G241758905 · 96 of 96 frames complete at capture. Select to enlarge.</figcaption>
+    </figure>
+  </div>
+  <div role="tabpanel" id="render-panel-flood" aria-labelledby="render-tab-flood" hidden>
+    <figure>
+      <video controls loop muted playsinline preload="none" width="1920" height="1080" data-poster="article-media/workbuddy-flood-240840673.jpg" data-src="article-media/workbuddy-flood-240840673.mp4" aria-label="Archived Renderbus flood animation, task 240840673"></video>
+      <figcaption>Flood · Renderbus output · 96 frames at 24 fps.</figcaption>
+    </figure>
+    <div class="sample-frames" role="group" aria-label="Flood frame samples from Renderbus">
+      <figure><img data-src="article-media/workbuddy-flood-240840673-frame-0001.jpg" width="960" height="540" alt="Flood frame 1, Renderbus task 240840673"><figcaption>Frame 1</figcaption></figure>
+      <figure><img data-src="article-media/workbuddy-flood-240840673-frame-0048.jpg" width="960" height="540" alt="Flood frame 48, Renderbus task 240840673"><figcaption>Frame 48</figcaption></figure>
+      <figure><img data-src="article-media/workbuddy-flood-240840673-frame-0096.jpg" width="960" height="540" alt="Flood frame 96, Renderbus task 240840673"><figcaption>Frame 96</figcaption></figure>
+    </div>
+    <figure class="render-proof">
+      <button type="button" class="image-zoom" aria-label="Enlarge the flood Fox Renderfarm task screenshot"><img data-src="article-media/fox-flood-3G241758869.png" width="1920" height="919" alt="Fox Renderfarm flood task 3G241758869, 67 of 96 frames complete, 29 rendering, zero failed"></button>
+      <figcaption>Flood · Task 3G241758869 · 67 of 96 frames complete, 29 rendering at capture. Select to enlarge.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<div class="prose">
+  <h3>Original Renderbus CLI replay</h3>
+  <p>Codex presents English excerpts from the original WorkBuddy session, following the Renderbus submissions from analysis to delivery. Select Check progress for the frame counts or Download and spot-check to see how the first two sequences came back to the workstation.</p>
+</div>
+<div class="farm-replay" id="farm-replay" role="region" aria-label="Archived Renderbus CLI submission replay">
+<div class="replay-heading"><span class="replay-brand"><img data-src="article-media/codex-app-icon.png" alt="" width="28" height="28">Codex <span class="replay-brand-agent">× Renderbus CLI archive</span></span><span>Original jobs · November 19, 2026</span></div>
+<div class="replay-layout">
+<div class="replay-conversation" tabindex="0" aria-label="Codex narration of the original Renderbus submission replay. Scroll for more.">
+<div class="replay-message user" data-replay-step="0"><span>User · translated excerpt</span><p>Use the Renderbus CLI skill to send these three animations from the local projects to the render farm.</p></div>
+<div class="replay-message" data-replay-step="0"><span>Tool log · 16:34</span><p>The submission skill was loaded and the zero-gravity scene was analyzed. The analysis returned task <b>240839983</b>.</p></div>
+<div class="replay-message" data-replay-step="1" hidden><span>Tool log · 16:37–16:38</span><p>Both submissions stopped during upload. The cloud did not return an acceptance receipt.</p></div>
+<div class="replay-message" data-replay-step="2" hidden><span class="replay-agent-name"><img data-src="article-media/codex-app-icon.png" alt="" width="24" height="24">Codex <small>· 16:41 recap</small></span><p>“After keeping <code>rft daemon run</code> open in the foreground, both uploads and submissions went through.”</p></div>
+<div class="replay-message user" data-replay-step="3" hidden><span>User · translated excerpt</span><p>Zero gravity and the abandoned classroom have been submitted. Submit only the flood this time.</p></div>
+<div class="replay-message" data-replay-step="3" hidden><span class="replay-agent-name"><img data-src="article-media/codex-app-icon.png" alt="" width="24" height="24">Codex <small>· 16:57</small></span><p>“The flood job was submitted.” The upload list contained 384 fluid cache files and 39 classroom assets. All four batches finished before submission.</p></div>
+<div class="replay-message user" data-replay-step="4" hidden><span>User · translated</span><p>Check how far along the jobs are. Have any finished?</p></div>
+<div class="replay-message" data-replay-step="4" hidden><span class="replay-agent-name"><img data-src="article-media/codex-app-icon.png" alt="" width="24" height="24">Codex <small>· 17:02</small></span><p>“Zero gravity and the abandoned classroom are finished, with 96 frames each and no failures.” The flood was at 59/96 frames.</p></div>
+<div class="replay-message user" data-replay-step="5" hidden><span>User · translated</span><p>Spot-check the first, middle and last frames so I can review the result.</p></div>
+<div class="replay-message" data-replay-step="5" hidden><span class="replay-agent-name"><img data-src="article-media/codex-app-icon.png" alt="" width="24" height="24">Codex <small>· 17:06</small></span><p>“I checked the first, middle and last frames of both animations. They look right.” The review covered frames 1, 48 and 96 of each sequence.</p></div>
+<div class="replay-message" data-replay-step="6" hidden><span>Independent verification · from 17:09</span><p>The flood also finished. All three jobs reached <b>96/96 frames with zero failures</b>. The flood frames were downloaded and assembled alongside the two sequences already retrieved. All three videos were then reviewed. <a href="#render-check">Back to renders ↑</a></p></div>
+</div>
+<div class="replay-terminal"><div class="replay-terminal-title">›_ CLI commands and selected results <span>Renderbus · gpu75</span></div>
+<pre id="replay-command"></pre><p id="replay-evidence"></p></div>
+</div>
+<div class="replay-controls"><div class="replay-steps" role="group" aria-label="Jump to a replay step"><button type="button" data-replay-phase="0">01 Skill and analysis</button><button type="button" data-replay-phase="1">02 Upload failure</button><button type="button" data-replay-phase="2">03 Retry same task</button><button type="button" data-replay-phase="3">04 Submit flood</button><button type="button" data-replay-phase="4">05 Check progress</button><button type="button" data-replay-phase="5">06 Download and spot-check</button><button type="button" data-replay-phase="6">07 Verify output</button></div><button type="button" id="replay-toggle">Pause replay</button><button type="button" id="replay-restart">↻ Restart</button></div>
+<p class="replay-disclosure">Codex presents translated dialogue and summarized tool logs from the original WorkBuddy session. Commands omit wrappers, absolute local paths and transfer job IDs. Times are China Standard Time. Progress values are recorded snapshots.</p>
+</div>
+        </section>
+
+        <section aria-labelledby="more-variants"><h2 id="more-variants">Decay and fluid simulation</h2>
+          <div class="variants">
+            <figure class="variant">
+              <h3 id="abandoned-final">“Make it look abandoned.”</h3>
+              <div class="wire-split" style="--split: 100%" data-view="render">
+                <img data-src="article-media/aecb2b911b431591.jpeg" alt="An abandoned classroom with tilted furniture and ivy growing toward the blackboard">
+                <img class="wire-clay" data-src="article-media/4b6f6d96bde5c68d.png" alt="Clay and wireframe view from the same Blender camera">
+                <span class="wire-divider" aria-hidden="true"></span>
+                <span class="wire-label">Render</span>
+                <span class="wire-label wire-label-clay">Wireframe</span>
+                <input class="wire-slider" type="range" min="0" max="100" value="100" aria-label="Compare the render and wireframe. Move left for the wireframe and right for the render.">
+                <span class="wire-handle" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </div>
+              <p>In the first pass, the desks still looked too orderly. I kept the camera fixed, tipped several chairs into the aisle, and let ivy spread from the right window toward the blackboard.</p>
+              <figure id="aging-film" class="motion-preview">
+                <video class="film-and-blender" controls loop muted playsinline preload="metadata" width="1920" height="1080" data-poster="article-media/aging-farm-poster.jpg" data-src="article-media/aging-film-and-blender.mp4?v=18s" aria-label="Looping abandoned-classroom render and Blender project footage"></video>
+                <figcaption>Abandoned-classroom render and the wall and ivy setup</figcaption>
+              </figure>
+              <details id="rerun-status" class="trial-dialogue" open>
+                <summary>Watch the abandoned-classroom process</summary>
+                <figure class="motion-preview">
+                  <video class="conversation-replay" controls loop muted playsinline preload="metadata" width="1600" height="900" data-poster="article-media/aging-timelapse-process-poster.jpg" data-src="article-media/aging-timelapse-process-replay.mp4" aria-label="Abandoned-classroom process replay with reconstructed Codex dialogue and Blender Geometry Nodes footage"></video>
+                  <figcaption><img class="trial-replay-avatar" data-src="article-media/codex-app-icon.png" width="22" height="22" alt="">15-second preview with reconstructed Codex dialogue and the ivy Geometry Nodes setup. <a data-media-preview="video" href="article-media/aging-timelapse-process-full.mp4">Watch the full replay</a> · <a href="article-media/aging-timelapse-process-replay.gif" download>Download GIF</a></figcaption>
+                </figure>
+              </details>
+            </figure>
+            <figure class="variant">
+              <h3>“Flood the classroom.”</h3>
+
+
+              <img data-src="article-media/8b8d97246329a84c.jpeg" alt="Floodwater surges through the classroom and splashes between desks">
+              <p>I first checked how the water entered through the window, then used preview frames to refine the spray and camera motion. The original Renderbus submission uploaded 384 Blender fluid-cache files in four batches before the job was submitted.</p>
+              <details id="flood-chat" class="trial-dialogue" open>
+                <summary>Read the flood dialogue</summary>
+                <div class="scene-dialogue">
+                  <p><strong>Me</strong> · Can we flood the classroom? Have water rush through the window and make it a short animation.</p>
+                  <p><img class="trial-replay-avatar" data-src="article-media/codex-app-icon.png" width="22" height="22" alt=""><strong>Codex · Astra</strong> · I’ll start with water rushing in through the window and move the camera forward with it. Then we can review the effect and refine it.</p>
+                  <p class="dialogue-note">Reconstructed from the Codex workflow.</p>
+                  <p><a href="#farm-replay">Watch the original cloud submission replay</a></p>
+                </div>
+              </details>
+            </figure>
+          </div>
+        </section>
+
+<section aria-labelledby="working"><div class="prose"><h2 id="working">Making the flood readable</h2><p>The first simulation filled the shot with white spray and nearly hid the desk legs. Reducing the spray and refining the camera and water volume made it easier to follow the flow from the window down the aisle.</p></div><figure class="iteration-image"><img data-src="article-media/flood-particles-before.png" alt="Frame 60 before the adjustment, with heavy white spray"><figcaption>Before · Frame 60 with dense spray and foam.</figcaption></figure>
+
+            <figure class="iteration-image"><img data-src="article-media/flood-particles-after.png" alt="Frame 60 after the adjustment, from the archived cloud render"><figcaption>After · Archived farm render, frame 60. The spray, camera and water volume changed.</figcaption></figure></section>
+
+<section id="future" aria-labelledby="future-heading"><div class="prose"><p class="eyebrow">Bonus scene · The orbital classroom</p><h2 id="future-heading">What if this classroom were in orbit?</h2><p>I also tried turning the same classroom into an orbital lab. The early version used neon lighting and orbital displays. Metal wall panels, desk terminals and an armillary sphere brought the final version closer to a working space station. In the original production run, the finished scene went through the same Renderbus CLI workflow.</p></div>
+  <figure class="future-replay">
+    <video controls loop muted playsinline preload="metadata" width="1600" height="900" data-poster="article-media/future-process-poster.jpg" data-src="article-media/future-process-replay.mp4" aria-label="28-second orbital classroom process replay with reconstructed Codex dialogue and Blender footage"></video>
+    <figcaption>28-second process replay with reconstructed Codex dialogue, the Blender project and the final image.</figcaption>
+  </figure>
+<figure class="iteration-image"><img data-src="article-media/future-first.png" alt="Early orbital classroom with cyan and magenta lighting and an orbital display"><figcaption>Early neon study</figcaption></figure><figure class="iteration-image"><img data-src="article-media/future-final.png" alt="Final orbital classroom with metal panels, desk terminals and an armillary sphere"><figcaption>Final orbital lab</figcaption></figure></section>
+        <section id="render-project" aria-labelledby="render-project-heading">
+          <div class="codex-invitation">
+            <p>What would you build with Codex?</p>
+            <a href="https://openai.com/codex/" target="_blank" rel="noopener">Explore Codex <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="farm-promo">
+            <div class="farm-promo-copy">
+              <p class="eyebrow">Fox Renderfarm cloud rendering</p>
+              <h2 id="render-project-heading">Take your Blender project to the cloud</h2>
+              <p>Once the preview looks right, use Fox Renderfarm CLI to analyze and upload your Blender project, submit the render, track progress and download the results.</p>
+              <a class="farm-cta" href="https://www.foxrenderfarm.com/cli.html" target="_blank" rel="noopener">Get Fox Renderfarm CLI <span aria-hidden="true">↗</span></a>
+              <a href="https://www.foxrenderfarm.com/support/general/cli-help/" target="_blank" rel="noopener">Read the CLI guide</a>
+            </div>
+            <ol class="farm-flow" aria-label="From Blender project to final render">
+              <li><span aria-hidden="true">01</span>Refine the scene with Codex</li>
+              <li><span aria-hidden="true">02</span>Check a preview in Blender</li>
+              <li><span aria-hidden="true">03</span>Render with Fox Renderfarm</li>
+            </ol>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer id="credits">
+      Blender’s Classroom scene by Christophe Seux is available under CC0. <a href="https://www.blender.org/download/demo-files/">Blender demo files</a>
+    </footer>
+  </div>
+  <script>
+    const renderTabs = [...document.querySelectorAll('.render-tabs [role="tab"]')];
+    const renderPanels = renderTabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    const selectRender = index => {
+      renderTabs.forEach((tab, position) => {
+        const active = position === index;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        renderPanels[position].hidden = !active;
+        if (!active) renderPanels[position].querySelector('video').pause();
+      });
+    };
+    renderTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectRender(index));
+      tab.addEventListener('keydown', event => {
+        const last = renderTabs.length - 1;
+        const targets = {
+          ArrowRight: index === last ? 0 : index + 1,
+          ArrowLeft: index === 0 ? last : index - 1,
+          Home: 0,
+          End: last,
+        };
+        const target = targets[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        selectRender(target);
+        renderTabs[target].focus();
+      });
+    });
+
+    const opening = document.querySelector('.opening-showcase');
+    const openingVideos = [...opening.querySelectorAll('video')];
+    const toggle = document.querySelector('#opening-toggle');
+    const openingStatus = document.querySelector('#opening-status');
+    let openingStarted = false;
+    const updateOpening = () => {
+      const playing = openingVideos.some(video => !video.paused && !video.ended);
+      toggle.textContent = playing ? 'Pause' : 'Play';
+    };
+    const playOpening = async (restart = false) => {
+      openingStarted = true;
+      if (restart || openingVideos.every(video => video.ended)) {
+        openingVideos.forEach(video => {
+          try { video.currentTime = 0; } catch {}
+        });
+      }
+      const results = await Promise.allSettled(openingVideos.filter(video => !video.ended).map(video => video.play()));
+      openingStatus.textContent = results.some(result => result.status === 'rejected')
+        ? 'Select Play to watch the three animations.'
+        : '';
+      updateOpening();
+    };
+    openingVideos.forEach(video => {
+      video.addEventListener('ended', updateOpening);
+      video.addEventListener('pause', updateOpening);
+    });
+    toggle.addEventListener('click', () => {
+      if (openingVideos.some(video => !video.paused && !video.ended)) {
+        openingVideos.forEach(video => video.pause());
+      } else { playOpening(); }
+    });
+    document.querySelector('#opening-replay').addEventListener('click', () => playOpening(true));
+    const openingObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting) && !openingStarted) {
+        openingObserver.disconnect();
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) playOpening();
+      }
+    }, { threshold: 0.15 });
+    openingObserver.observe(opening);
+
+    document.querySelectorAll('.trial-dialogue').forEach(dialogue => {
+      const video = dialogue.querySelector('video');
+      dialogue.addEventListener('toggle', () => {
+        if (!dialogue.open) video?.pause();
+      });
+    });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          const video = entry.target;
+          if (entry.intersectionRatio < 0.2) {
+            video.pause();
+          } else if (video.paused) {
+            video.play().catch(() => {});
+          }
+        }
+      }, { threshold: 0.2 });
+      document.querySelectorAll('.variant video, .replay-output video, .future-replay video').forEach(video => observer.observe(video));
+    }
+
+    document.querySelectorAll('.wire-slider').forEach(slider => {
+      const comparison = slider.closest('.wire-split');
+      const update = () => {
+        const value = slider.valueAsNumber;
+        comparison.style.setProperty('--split', value + '%');
+        if (value === 0 || value === 100) {
+          comparison.dataset.view = value === 0 ? 'clay' : 'render';
+        } else {
+          delete comparison.dataset.view;
+        }
+        slider.setAttribute('aria-valuetext', 'Render ' + value + '%');
+      };
+      slider.addEventListener('input', update);
+      update();
+    });
+  </script>
+<script src="workbuddy-replay.js?v=en-2" data-language="en"></script>
+<script src="image-lightbox.js?v=en-1" data-language="en"></script>
+<script>
+  if (location.protocol === 'file:') {
+    // Chromium blocks fetch() for local files. Let media elements open the checkout's files directly.
+    for (const image of document.querySelectorAll('img[data-src]')) image.src = image.dataset.src;
+    for (const video of document.querySelectorAll('video[data-src]')) {
+      if (video.dataset.poster) video.poster = video.dataset.poster;
+      video.src = video.dataset.src;
+    }
+    document.body.classList.add('media-ready');
+  } else {
+    const loader = document.createElement('script');
+    loader.src = '../load-gallery.js?v=en-1';
+    loader.dataset.language = 'en';
+    loader.dataset.manifest = 'codex-media-manifest.json?v=cdf39f07f710';
+    document.body.append(loader);
+  }
+</script>
+</body>
+</html>

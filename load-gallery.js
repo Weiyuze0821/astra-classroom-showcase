@@ -1,4 +1,6 @@
 (() => {
+  const english = document.currentScript.dataset.language === 'en';
+  const localize = (zh, en) => english ? en : zh;
   const manifestURL = document.currentScript.dataset.manifest || 'media-manifest.json';
   const progress = document.querySelector('#loader-progress');
   const detail = document.querySelector('#loader-detail');
@@ -100,7 +102,7 @@
 
   async function start() {
     retry.hidden = true;
-    message.textContent = '正在准备完整画面，加载完成后自动进入。';
+    message.textContent = localize('正在准备完整画面，加载完成后自动进入。', 'Loading footage and images. The article will open when they are ready.');
     try {
       if (!manifest) {
         const response = await fetch(manifestURL);
@@ -113,10 +115,10 @@
       };
       const results = await Promise.allSettled(Array.from({length: 4}, worker));
       if (results.some(result => result.status === 'rejected')) throw new Error('Asset download failed');
-      message.textContent = '画面已下载，正在准备播放。';
+      message.textContent = localize('画面已下载，正在准备播放。', 'Media downloaded. Preparing playback.');
       await prepareMedia();
     } catch (error) {
-      message.textContent = '部分画面未能加载，请检查网络后重试。';
+      message.textContent = localize('部分画面未能加载，请检查网络后重试。', 'Some media failed to load. Check your connection and try again.');
       retry.hidden = false;
     }
   }

@@ -1,8 +1,12 @@
 (() => {
+  const english = document.currentScript.dataset.language === 'en';
+  const localize = (zh, en) => english ? en : zh;
+  const previewHint = localize('图片预览 · 点击外侧或按 Esc 关闭', 'Image preview · Click outside or press Esc to close');
+  const closePreview = localize('关闭图片预览', 'Close image preview');
   const dialog = document.createElement('dialog');
   dialog.className = 'image-lightbox';
-  dialog.setAttribute('aria-label', '图片放大预览');
-  dialog.innerHTML = '<div class="image-lightbox-bar"><span>图片预览 · 点击外侧或按 Esc 关闭</span><button type="button" class="image-lightbox-close" aria-label="关闭图片预览" autofocus>×</button></div><img alt=""><p class="image-lightbox-caption"></p>';
+  dialog.setAttribute('aria-label', localize('图片放大预览', 'Enlarged image'));
+  dialog.innerHTML = `<div class="image-lightbox-bar"><span>${previewHint}</span><button type="button" class="image-lightbox-close" aria-label="${closePreview}" autofocus>×</button></div><img alt=""><p class="image-lightbox-caption"></p>`;
   document.body.append(dialog);
   const preview = dialog.querySelector('img');
   const caption = dialog.querySelector('.image-lightbox-caption');
@@ -20,10 +24,10 @@
   function show(trigger, label, linked) {
     opener = trigger;
     dialog.classList.toggle('linked-preview', linked);
-    title.textContent = linked ? label : '图片预览 · 点击外侧或按 Esc 关闭';
-    closeButton.textContent = linked ? '返回文章' : '×';
-    closeButton.setAttribute('aria-label', linked ? '返回文章' : '关闭图片预览');
-    dialog.setAttribute('aria-label', linked ? label : '图片放大预览');
+    title.textContent = linked ? label : previewHint;
+    closeButton.textContent = linked ? localize('返回文章', 'Back to article') : '×';
+    closeButton.setAttribute('aria-label', linked ? localize('返回文章', 'Back to article') : closePreview);
+    dialog.setAttribute('aria-label', linked ? label : localize('图片放大预览', 'Enlarged image'));
     document.documentElement.classList.add('image-preview-open');
     dialog.showModal();
   }
@@ -111,7 +115,7 @@
     image.dataset.zoomable = '';
     image.tabIndex = 0;
     image.setAttribute('role', 'button');
-    image.setAttribute('aria-label', '放大图片：' + image.alt);
+    image.setAttribute('aria-label', localize('放大图片：', 'Enlarge image: ') + image.alt);
     image.addEventListener('click', () => open(image, image));
     image.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') {
