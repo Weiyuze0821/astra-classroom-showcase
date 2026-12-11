@@ -195,7 +195,7 @@
     .replay-terminal pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .82rem/1.9 Consolas, monospace; color: var(--ink); min-height: 230px; margin: 1.5rem 0; }
     .replay-terminal p, .replay-terminal a { font-size: .78rem; line-height: 1.8; }
     .replay-terminal p { color: var(--muted); }
-    .replay-controls { display: flex; flex-wrap: wrap; gap: .5rem; padding: 1rem; border-top: 1px solid var(--line); }
+    .replay-controls { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .5rem; padding: 1rem; border-top: 1px solid var(--line); }
     .replay-controls button { border: 1px solid var(--control-line); border-radius: 6px; color: var(--ink); background: var(--surface); min-height: 40px; padding: .5rem .7rem; cursor: pointer; }
     .replay-controls button:hover, .replay-controls button[aria-current="step"] { color: var(--accent); background: var(--mint); border-color: var(--accent); }
     .replay-steps { display: flex; flex-wrap: wrap; gap: .4rem; flex: 1; }
@@ -538,7 +538,7 @@
 
 <div class="prose">
   <h3>Original Renderbus CLI replay</h3>
-  <p>Codex presents English excerpts from the original WorkBuddy session, following the Renderbus submissions from analysis to delivery. Select Check progress for the frame counts or Download and spot-check to see how the first two sequences came back to the workstation.</p>
+  <p>Codex presents English excerpts from the original WorkBuddy session, following the Renderbus submissions from analysis to delivery. Select Progress for the frame counts or Spot-check to see how the first two sequences came back to the workstation.</p>
 </div>
 <div class="farm-replay" id="farm-replay" role="region" aria-label="Archived Renderbus CLI submission replay">
 <div class="replay-heading"><span class="replay-brand"><img data-src="article-media/codex-app-icon.png" alt="" width="28" height="28">Codex <span class="replay-brand-agent">× Renderbus CLI archive</span></span><span>Original jobs · November 19, 2026</span></div>
@@ -559,7 +559,7 @@
 <div class="replay-terminal"><div class="replay-terminal-title">›_ CLI commands and selected results <span>Renderbus · gpu75</span></div>
 <pre id="replay-command"></pre><p id="replay-evidence"></p></div>
 </div>
-<div class="replay-controls"><div class="replay-steps" role="group" aria-label="Jump to a replay step"><button type="button" data-replay-phase="0">01 Skill and analysis</button><button type="button" data-replay-phase="1">02 Upload failure</button><button type="button" data-replay-phase="2">03 Retry same task</button><button type="button" data-replay-phase="3">04 Submit flood</button><button type="button" data-replay-phase="4">05 Check progress</button><button type="button" data-replay-phase="5">06 Download and spot-check</button><button type="button" data-replay-phase="6">07 Verify output</button></div><button type="button" id="replay-toggle">Pause replay</button><button type="button" id="replay-restart">↻ Restart</button></div>
+<div class="replay-controls"><div class="replay-steps" role="group" aria-label="Jump to a replay step"><button type="button" data-replay-phase="0">01 Analyze</button><button type="button" data-replay-phase="1">02 Upload failure</button><button type="button" data-replay-phase="2">03 Retry job</button><button type="button" data-replay-phase="3">04 Submit flood</button><button type="button" data-replay-phase="4">05 Progress</button><button type="button" data-replay-phase="5">06 Spot-check</button><button type="button" data-replay-phase="6">07 Verify output</button></div><button type="button" id="replay-toggle">Pause replay</button><button type="button" id="replay-restart">↻ Restart</button></div>
 <p class="replay-disclosure">Codex presents translated dialogue and summarized tool logs from the original WorkBuddy session. Commands omit wrappers, absolute local paths and transfer job IDs. Times are China Standard Time. Progress values are recorded snapshots.</p>
 </div>
         </section>
